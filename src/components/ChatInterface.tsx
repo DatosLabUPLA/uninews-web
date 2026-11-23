@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
@@ -79,7 +79,7 @@ export default function ChatInterface() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [ragStatus, setRagStatus] = useState<{ status: string; count: number } | null>(null);
-  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(true);
   const [scopedNews, setScopedNews] = useState<News | null>(null);
   const [imageBroken, setImageBroken] = useState(false);
 
@@ -94,26 +94,33 @@ export default function ChatInterface() {
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
+  const refreshStatus = useCallback(
+    () =>
+      fetchRagStatus()
+        .then((res) => {
+          setRagStatus({
+            status: res.status,
+            count: res.indexed_documents || 0,
+          });
+        })
+        .catch(() => {
+          setRagStatus({ status: "error", count: 0 });
+        })
+        .finally(() => {
+          setCheckingStatus(false);
+        }),
+    []
+  );
+
   const checkStatus = () => {
     setCheckingStatus(true);
-    fetchRagStatus()
-      .then((res) => {
-        setRagStatus({
-          status: res.status,
-          count: res.indexed_documents || 0,
-        });
-      })
-      .catch(() => {
-        setRagStatus({ status: "error", count: 0 });
-      })
-      .finally(() => {
-        setCheckingStatus(false);
-      });
+    refreshStatus();
   };
 
+  // The first check starts on mount; `checkingStatus` is already true for it.
   useEffect(() => {
-    checkStatus();
-  }, []);
+    refreshStatus();
+  }, [refreshStatus]);
 
   // Load requested news if present in URL
   useEffect(() => {
@@ -138,11 +145,11 @@ export default function ChatInterface() {
       .finally(() => setLoadingNews(false));
   };
 
-  useEffect(() => {
-    if (pickerOpen) {
-      loadPickerNews();
-    }
-  }, [pickerOpen]);
+  // Opening the picker is a user event, so the list is requested here rather than in an effect.
+  const handlePickerOpenChange = (open: boolean) => {
+    setPickerOpen(open);
+    if (open) loadPickerNews();
+  };
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -307,7 +314,7 @@ export default function ChatInterface() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setPickerOpen(true)}
+                  onClick={() => handlePickerOpenChange(true)}
                   className="h-7 text-xs px-2.5"
                 >
                   Cambiar
@@ -439,7 +446,7 @@ export default function ChatInterface() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setPickerOpen(true)}
+                  onClick={() => handlePickerOpenChange(true)}
                   className="hidden sm:inline-flex items-center gap-1.5 text-xs h-8"
                 >
                   <NewspaperIcon className="size-3.5 text-primary" />
@@ -493,7 +500,7 @@ export default function ChatInterface() {
               <Button
                 variant="link"
                 size="sm"
-                onClick={() => setPickerOpen(true)}
+                onClick={() => handlePickerOpenChange(true)}
                 className="h-auto p-0 text-primary font-semibold text-xs"
               >
                 Seleccionar →
@@ -685,7 +692,7 @@ export default function ChatInterface() {
       </div>
 
       {/* ================= NEWS PICKER MODAL ================= */}
-      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+      <Dialog open={pickerOpen} onOpenChange={handlePickerOpenChange}>
         <DialogContent className="max-w-2xl sm:max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
           <DialogHeader className="p-5 border-b border-border bg-muted/20">
             <DialogTitle className="font-display text-2xl font-bold">

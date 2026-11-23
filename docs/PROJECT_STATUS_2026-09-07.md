@@ -1,5 +1,7 @@
 ﻿# Estado de UniNews para continuar
 
+> **Documento histórico (corte del 07-09-2026).** Describe una etapa anterior: el run de Orca y las tareas citadas ya no son el trabajo en curso. El estado vigente está en [acceptance/production.md](acceptance/production.md) y el runbook en [context-deploy.md](context-deploy.md).
+
 Fecha de corte: 2026-09-07 (America/Santiago)
 Run de Orca: `run_62ee55b9897f`
 

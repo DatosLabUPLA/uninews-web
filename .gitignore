@@ -5,8 +5,8 @@ __pycache__/
 venv/
 .env
 .env.*
-.env.example
-*.env.example
+# La plantilla sin secretos sí se versiona: el runbook la usa en máquinas nuevas.
+!.env.example
 
 # ── Base de datos ────────────────────────────────────────────────
 *.db
@@ -28,6 +28,7 @@ pnpm-debug.log*
 .vscode/
 .idea/
 /.agents/
+/.claude/skills/
 
 # ── OS ───────────────────────────────────────────────────────────
 .DS_Store

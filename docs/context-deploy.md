@@ -36,7 +36,7 @@ $env:DATABASE_URL = "<referencia local segura a PostgreSQL 15+>"
 python -m scripts.migrate_to_postgres --source data/backend/university_news.pre-cutover.db --destination $env:DATABASE_URL --media-root data/backend/media
 ```
 
-No reutilizar una copia destino ya existente ni apuntar a la base original para escribir. Mantener `DATABASE_URL` fuera de logs y capturas. Antes de abrir tráfico, verificar el informe de migración, las **14 noticias**, las **6 imágenes** con SHA-256 correcto y que las secuencias permitan inserciones nuevas. La migración compara conteos y aborta si no encuentra bytes de medios verificables; no sustituye un backup/restauración del destino PostgreSQL.
+No reutilizar una copia destino ya existente ni apuntar a la base original para escribir. Mantener `DATABASE_URL` fuera de logs y capturas. Antes de abrir tráfico, verificar el informe de migración, que el destino tenga las mismas noticias e imágenes que la copia de origen (**16 noticias** y **6 imágenes** al 15-11-2026; eran 14 noticias en el ensayo del 01-11-2026), cada imagen con SHA-256 correcto, y que las secuencias permitan inserciones nuevas. La migración compara conteos y aborta si no encuentra bytes de medios verificables; no sustituye un backup/restauración del destino PostgreSQL.
 
 ## Puesta en marcha en cuatro pasos
 
@@ -78,8 +78,8 @@ El despliegue requiere acceso a cuentas externas y una decisión sobre ventana/r
 
 ## Referencias operativas
 
-- `docs/operations/collector-windows.md`
-- `docs/operations/server.md`
-- `docs/operations/recovery.md`
+- `scripts/windows/install-collector.ps1`, `scripts/windows/run-collector.ps1` y `scripts/windows/register-collector-task.ps1` (instalación, ejecución y tarea programada del recolector)
+- `railway.toml` y `deploy/Dockerfile.api` (release y arranque de la API)
+- `python -m collector backup --output <ruta>` y `shared/backup.py` (respaldo verificado antes de recuperar o migrar datos)
 - `.env.example` en la raíz (plantilla única sin secretos para `.env`)
 - `docs/acceptance/production.md` (registro de evidencia del cutover)

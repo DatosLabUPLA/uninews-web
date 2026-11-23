@@ -40,7 +40,7 @@ $env:DATABASE_URL = "<referencia local segura a PostgreSQL 15+>"
 python -m scripts.migrate_to_postgres --source data/backend/university_news.pre-cutover.db --destination $env:DATABASE_URL --media-root data/backend/media
 ```
 
-Ejecutar primero en una base destino vacía y respaldada, restringir el acceso a la URL y no imprimirla en logs. La migración espera el esquema de destino y compara conteos; el comando de migración no crea una copia de seguridad PostgreSQL ni reemplaza las comprobaciones de restauración. Conservar el informe y verificar explícitamente 14 noticias, 6 imágenes servibles por hash y secuencias antes de abrir tráfico.
+Ejecutar primero en una base destino vacía y respaldada, restringir el acceso a la URL y no imprimirla en logs. La migración espera el esquema de destino y compara conteos; el comando de migración no crea una copia de seguridad PostgreSQL ni reemplaza las comprobaciones de restauración. Conservar el informe y verificar explícitamente que el destino tenga las mismas noticias e imágenes que la copia de origen (16 noticias y 6 imágenes al 15-11-2026; eran 14 noticias en el ensayo del 01-11-2026), imágenes servibles por hash y secuencias antes de abrir tráfico.
 
 ## Railway y PostgreSQL
 

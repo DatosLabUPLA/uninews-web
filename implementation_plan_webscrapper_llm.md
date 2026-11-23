@@ -1,5 +1,7 @@
 # Sistema de Noticias Universitarias con LLM + RAG (UniNews UPLA)
 
+> **Documento histórico (primera versión, agosto de 2026).** Describe el diseño inicial con `minimax/minimax-m3:free`, ya retirado, y componentes que se eliminaron después. No refleja el sistema actual: ver [README.md](README.md), [AGENTS.md](AGENTS.md) y [docs/context-deploy.md](docs/context-deploy.md).
+
 ## Descripción General
 
 **UniNews UPLA** es una plataforma integral para la captura automatizada, gestión, almacenamiento y consulta inteligente de noticias universitarias (enfocada inicialmente en la [Universidad de Playa Ancha](https://upla.cl/noticias/)). Incorpora un asistente conversacional basado en **RAG (Retrieval-Augmented Generation)** que responde preguntas en lenguaje natural basándose exclusivamente en las fuentes indexadas.

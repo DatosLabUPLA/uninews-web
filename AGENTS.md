@@ -2,17 +2,21 @@
 
 Estas instrucciones se aplican al repositorio completo. Las instrucciones explícitas del usuario y las reglas del entorno tienen prioridad. No sustituyen las instrucciones de nodeterm suministradas por el usuario cuando esa herramienta esté en uso.
 
+> **Separación del 22-11-2026:** este repositorio contiene solo la web Astro/React (Vercel). La API, PostgreSQL, el recolector, `shared/`, `analytics/`, `evaluation/`, sus pruebas y el despliegue Docker están en el repositorio `uninews-backend`; la web se comunica con ellos solo por HTTP (`PUBLIC_API_URL`). Las referencias de los documentos a esas carpetas corresponden a ese otro repositorio.
+
 ## Documentos que deben leerse antes de implementar
 
 - [Plan de implementación](docs/superpowers/plans/2026-09-06-uninews-python-openrouter.md).
 - [Especificación funcional y técnica](docs/superpowers/specs/2026-09-06-uninews-python-openrouter.md).
 - [Roles, contratos y coordinación de agentes](docs/superpowers/specs/2026-09-06-agent-roles.md).
+- [Diseño de la puesta en producción](docs/superpowers/specs/2026-11-01-produccion-uninews-design.md) y su [plan](docs/superpowers/plans/2026-11-01-produccion-uninews.md): enmienda de alcance del 01-11-2026 que, para esta puesta en marcha, sustituye el despliegue en Google Cloud/BigQuery por Vercel (web), Railway (API y PostgreSQL) y el recolector en Windows. Donde difiera del plan y la especificación del 06-09-2026 sobre la topología de despliegue, prevalece la enmienda; `analytics/`, `evaluation/` y las reglas de este archivo se mantienen.
+- [Runbook de despliegue](docs/context-deploy.md) y [registro de aceptación de producción](docs/acceptance/production.md), que indican el estado vigente y los gates abiertos.
 
 ## Reglas del producto
 
 1. El scraping se realiza con Python propio. No introducir ScrapeGraphAI, servicios de scraping por créditos o mecanismos para eludir bloqueos.
 2. El modelo de extracción activo es exactamente `nvidia/nemotron-3.5-super-vl:free` por OpenRouter, autorizado por el usuario el 25-10-2026 tras la baja de `minimax/minimax-m3:free`. No cambiarlo por otro modelo, un proveedor de pago o un LLM local sin nueva instrucción explícita.
-3. El recolector funciona automáticamente en Windows, separado del servidor de la web y API. No poner su scheduler dentro de FastAPI o Astro.
+3. El recolector funciona automáticamente y separado de la web y la API. No poner su scheduler dentro de FastAPI o Astro. Enmienda del 22-11-2026 (instrucción del usuario): la API, PostgreSQL, el recolector y el envío a BigQuery corren en Docker desde el repositorio `uninews-backend`, cada uno en su propio contenedor. La web sigue en Vercel.
 4. Solo rastrear las universidades, hosts y enlaces configurados. El nombre institucional proviene de la configuración, nunca de una suposición del modelo.
 5. Preservar título, cuerpo y fecha originales con evidencia. La categoría puede ser inferida por el LLM dentro del catálogo. No sustituir la fecha de publicación por la de extracción ni publicar datos ficticios si falla la API.
 6. Extraer la imagen principal cuando exista, conservando origen, hash y metadatos; no generar una imagen para simular que fue extraída. Distinguir imagen ausente, pendiente y fallida.

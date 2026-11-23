@@ -16,9 +16,7 @@
     "astro": "astro",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,astro}\"",
-    "typecheck": "astro check",
-    "backend": "cd backend && venv\\Scripts\\uvicorn main:app --reload",
-    "dev:all": "concurrently --kill-others --names \"frontend,backend\" --prefix-colors \"cyan,magenta\" \"npm run dev\" \"npm run backend\""
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/react": "^5",

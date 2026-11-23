@@ -1,2 +1,0 @@
-"""Recolector independiente de UniNews."""
-
