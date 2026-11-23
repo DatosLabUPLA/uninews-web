@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import MarkdownMessage from "@/components/MarkdownMessage";
 import NewsImage from "@/components/NewsImage";
+import { isSubheading } from "@/lib/article";
 
 interface Message {
   role: "user" | "assistant";
@@ -384,7 +385,11 @@ export default function ChatInterface() {
 
               {/* Full Article Content */}
               <div className="space-y-3.5 font-serif text-sm leading-relaxed text-foreground/90 pt-1">
-                {scopedParagraphs.map((paragraph, idx) => (
+                {scopedParagraphs.map((paragraph, idx) => isSubheading(paragraph) ? (
+                  <h3 key={idx} className="pt-2 font-sans text-xs font-bold uppercase tracking-wider text-primary">
+                    {paragraph}
+                  </h3>
+                ) : (
                   <p key={idx} className="leading-7">
                     {paragraph}
                   </p>

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchNews, fetchStats, newsImageSources, resolveExternalUrl, type News, type StatsResponse } from "@/lib/api";
 import NewsImage from "@/components/NewsImage";
+import { articleParagraphs, isSubheading } from "@/lib/article";
 import { formatPublicationDate } from "@/lib/date";
 import { NewspaperIcon, RefreshIcon, SearchIcon } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,8 @@ export default function NewsPage() {
   const [news, setNews] = useState<News[]>([]);
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [category, setCategory] = useState("");
-  const [university, setUniversity] = useState("");
+  // /?universidad=<nombre> (enlace desde la página de universidades) abre el blog ya filtrado.
+  const [university, setUniversity] = useState(() => new URLSearchParams(window.location.search).get("universidad") ?? "");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -61,6 +63,12 @@ export default function NewsPage() {
 
   const visible = news.slice(0, PAGE_SIZE);
   const update = (set: (value: string) => void, value: string) => { set(value); setPage(0); };
+  const updateUniversity = (value: string) => {
+    update(setUniversity, value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("universidad", value); else url.searchParams.delete("universidad");
+    window.history.replaceState(null, "", url);
+  };
 
   return <main className="mx-auto max-w-screen-xl px-4 py-8 sm:px-6">
     <div className="mb-8 flex flex-col gap-4 border-b-2 border-foreground pb-6 md:flex-row md:items-end md:justify-between">
@@ -70,7 +78,7 @@ export default function NewsPage() {
     <section aria-label="Filtros de noticias" className="mb-7 grid gap-3 border border-border bg-card p-4 md:grid-cols-4">
       <label className="relative"><span className="sr-only">Buscar noticias</span><SearchIcon className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground"/><Input value={search} onChange={event => update(setSearch, event.target.value)} placeholder="Buscar en el archivo" className="pl-9"/></label>
       <label><span className="sr-only">Categoría</span><select aria-label="Categoría" value={category} onChange={event => update(setCategory, event.target.value)} className="h-9 w-full border border-input bg-background px-3 text-sm"><option value="">Todas las categorías</option>{Object.keys(stats?.categories ?? {}).map(value => <option key={value}>{value}</option>)}</select></label>
-      <label><span className="sr-only">Universidad</span><select aria-label="Universidad" value={university} onChange={event => update(setUniversity, event.target.value)} className="h-9 w-full border border-input bg-background px-3 text-sm"><option value="">Todas las universidades</option>{(stats?.universities ?? []).map(value => <option key={value}>{value}</option>)}</select></label>
+      <label><span className="sr-only">Universidad</span><select aria-label="Universidad" value={university} onChange={event => updateUniversity(event.target.value)} className="h-9 w-full border border-input bg-background px-3 text-sm"><option value="">Todas las universidades</option>{[...(stats?.universities ?? []), ...(university && !(stats?.universities ?? []).includes(university) ? [university] : [])].map(value => <option key={value}>{value}</option>)}</select></label>
       <p className="self-center text-sm text-muted-foreground">{stats?.total_news ?? 0} publicaciones</p>
     </section>
     {error ? <div role="alert" className="mb-6 border border-destructive/40 bg-destructive/5 p-4 text-sm">{error} <Button variant="link" onClick={() => void load()}>Reintentar</Button></div> : null}
@@ -95,14 +103,16 @@ function CardMedia({ sources, alt }: { sources: string[]; alt: string }) {
 
 function NewsDialog({ news, onClose }: { news: News | null; onClose: () => void }) {
   const [imageBroken, setImageBroken] = useState(false);
-  const paragraphs = news?.content.split(/\n{2,}/).map(value => value.trim()).filter(Boolean) ?? [];
+  // Focus the top of the article on open; otherwise focus jumps to the first link at the bottom.
+  const articleTopRef = useRef<HTMLDivElement>(null);
+  const paragraphs = articleParagraphs(news?.content);
   const imageSources = newsImageSources(news);
   const sourceUrl = resolveExternalUrl(news?.source_url);
   return (
     <Dialog open={Boolean(news)} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] sm:w-full max-w-4xl sm:max-w-4xl rounded-none p-0 overflow-hidden">
+      <DialogContent initialFocus={articleTopRef} className="max-h-[90vh] w-[calc(100%-2rem)] sm:w-full max-w-4xl sm:max-w-4xl rounded-none p-0 overflow-hidden">
         <ScrollArea className="max-h-[90vh]">
-          <div className="p-6 sm:p-10">
+          <div ref={articleTopRef} tabIndex={-1} className="p-6 outline-none sm:p-10">
             {news ? (
               <>
                 <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
@@ -136,7 +146,9 @@ function NewsDialog({ news, onClose }: { news: News | null; onClose: () => void 
                   </figure>
                 ) : null}
                 <div className="space-y-4 font-serif text-base leading-relaxed text-foreground/90 sm:text-lg sm:leading-8">
-                  {paragraphs.map((paragraph, index) => (
+                  {paragraphs.map((paragraph, index) => isSubheading(paragraph) ? (
+                    <h3 key={index} className="pt-3 font-sans text-sm font-bold uppercase tracking-wider text-[#D8232A] sm:text-base">{paragraph}</h3>
+                  ) : (
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>

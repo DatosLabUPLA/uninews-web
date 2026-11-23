@@ -4,6 +4,7 @@ import NewsPage from "@/components/NewsPage";
 ---
 
 <MainLayout title="Portada" activePage="home">
-  <!-- Portada interactiva de noticias con adaptación editorial estilo La Tercera -->
-  <NewsPage client:load />
+  <!-- Portada interactiva de noticias con adaptación editorial estilo La Tercera.
+       client:only: lee el filtro ?universidad= de la URL al iniciar; todos sus datos se cargan en el navegador. -->
+  <NewsPage client:only="react" />
 </MainLayout>

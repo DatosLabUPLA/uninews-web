@@ -71,6 +71,20 @@ function endpoint(path: string) {
     : new URL(path, typeof window === "undefined" ? "http://localhost" : window.location.origin).toString();
 }
 
+export interface University {
+  id: number;
+  name: string;
+  website: string | null;
+  news_count: number;
+}
+
+/** Universities UniNews collects from (active sources), with their published news count. */
+export async function fetchUniversities(signal?: AbortSignal): Promise<University[]> {
+  const response = await fetch(endpoint("/api/universities/"), { signal });
+  if (!response.ok) throw new Error("No se pudieron cargar las universidades.");
+  return response.json() as Promise<University[]>;
+}
+
 /**
  * Image addresses for a news item, in display order: first the URL the scraper extracted
  * (image_url), then the copy stored by the API (/api/media/<sha256>) as a fallback when the

@@ -5,7 +5,7 @@ import SpeedInsights from "@vercel/speed-insights/astro"
 interface Props {
   title: string;
   description?: string;
-  activePage?: "home" | "admin" | "chat";
+  activePage?: "home" | "universities" | "admin" | "chat";
 }
 
 const {
@@ -53,6 +53,16 @@ const formattedDate = todayStr.charAt(0).toUpperCase() + todayStr.slice(1);
               ]}
             >
               Noticias
+            </a>
+            <span class="text-border">·</span>
+            <a
+              href="/universidades"
+              class:list={[
+                "transition-colors hover:text-foreground",
+                activePage === "universities" ? "text-primary font-semibold" : "text-muted-foreground",
+              ]}
+            >
+              Universidades
             </a>
             <span class="text-border">·</span>
             <a
@@ -128,6 +138,7 @@ const formattedDate = todayStr.charAt(0).toUpperCase() + todayStr.slice(1);
           </div>
           <div class="flex flex-wrap items-center justify-center gap-6 font-medium text-foreground/80">
             <a href="/" class="hover:text-primary transition-colors">Portada</a>
+            <a href="/universidades" class="hover:text-primary transition-colors">Universidades</a>
             <a href="/admin" class="hover:text-primary transition-colors">Panel de Redacción</a>
             <a href="/chat" class="hover:text-primary transition-colors">Consulta Inteligente RAG</a>
           </div>

@@ -1,0 +1,8 @@
+---
+import MainLayout from "@/layouts/main.astro";
+import UniversitiesPage from "@/components/UniversitiesPage";
+---
+
+<MainLayout title="Universidades" activePage="universities" description="Universidades cuyas noticias recopila UniNews.">
+  <UniversitiesPage client:load />
+</MainLayout>
