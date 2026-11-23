@@ -11,7 +11,7 @@ import {
   type ChatResponse,
   type News,
   resolveExternalUrl,
-  resolveMediaUrl,
+  newsImageSources,
 } from "@/lib/api";
 import { formatPublicationDate } from "@/lib/date";
 import {
@@ -37,6 +37,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import MarkdownMessage from "@/components/MarkdownMessage";
+import NewsImage from "@/components/NewsImage";
 
 interface Message {
   role: "user" | "assistant";
@@ -245,7 +246,7 @@ export default function ChatInterface() {
     );
   }, [allNews, pickerSearch]);
 
-  const scopedImageUrl = scopedNews ? resolveMediaUrl(scopedNews.image_url) : null;
+  const scopedImageSources = newsImageSources(scopedNews);
   const scopedSourceUrl = scopedNews ? resolveExternalUrl(scopedNews.source_url) : null;
   const scopedParagraphs = scopedNews?.content
     ? scopedNews.content
@@ -353,12 +354,13 @@ export default function ChatInterface() {
               </h1>
 
               {/* Full News Photo */}
-              {scopedImageUrl && !imageBroken ? (
+              {scopedImageSources.length > 0 && !imageBroken ? (
                 <div className="relative overflow-hidden rounded-lg border border-border/50 bg-muted/30 shadow-xs">
-                  <img
-                    src={scopedImageUrl}
+                  <NewsImage
+                    key={scopedNews.id}
+                    sources={scopedImageSources}
                     alt={scopedNews.title}
-                    onError={() => setImageBroken(true)}
+                    onAllFailed={() => setImageBroken(true)}
                     className="w-full max-h-72 object-cover object-center transition-transform duration-300 hover:scale-[1.01]"
                   />
                   <div className="absolute bottom-2 right-2 rounded bg-black/60 px-2 py-0.5 text-[10px] text-white backdrop-blur-xs">
@@ -723,7 +725,12 @@ export default function ChatInterface() {
               </div>
             ) : (
               filteredPickerNews.map((item) => {
-                const itemImg = resolveMediaUrl(item.image_url);
+                const itemImageSources = newsImageSources(item);
+                const itemPlaceholder = (
+                  <div className="flex size-14 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground border border-border/40">
+                    <NewspaperIcon className="size-6 text-muted-foreground/60" />
+                  </div>
+                );
                 return (
                   <button
                     key={item.id}
@@ -731,17 +738,12 @@ export default function ChatInterface() {
                     onClick={() => selectNews(item)}
                     className="w-full text-left py-3 px-2 flex items-start gap-3 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
-                    {itemImg ? (
-                      <img
-                        src={itemImg}
-                        alt=""
-                        className="size-14 shrink-0 rounded-md object-cover border border-border/40"
-                      />
-                    ) : (
-                      <div className="flex size-14 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground border border-border/40">
-                        <NewspaperIcon className="size-6 text-muted-foreground/60" />
-                      </div>
-                    )}
+                    <NewsImage
+                      sources={itemImageSources}
+                      alt=""
+                      fallback={itemPlaceholder}
+                      className="size-14 shrink-0 rounded-md object-cover border border-border/40"
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-primary">

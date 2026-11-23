@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchNews, fetchStats, resolveExternalUrl, resolveMediaUrl, type News, type StatsResponse } from "@/lib/api";
+import { fetchNews, fetchStats, newsImageSources, resolveExternalUrl, type News, type StatsResponse } from "@/lib/api";
+import NewsImage from "@/components/NewsImage";
 import { formatPublicationDate } from "@/lib/date";
 import { NewspaperIcon, RefreshIcon, SearchIcon } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -75,9 +76,9 @@ export default function NewsPage() {
     {error ? <div role="alert" className="mb-6 border border-destructive/40 bg-destructive/5 p-4 text-sm">{error} <Button variant="link" onClick={() => void load()}>Reintentar</Button></div> : null}
     {loading ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-72 rounded-none"/>)}</div> : visible.length === 0 ? <div className="border border-dashed border-border py-16 text-center"><NewspaperIcon className="mx-auto mb-3 size-10 text-muted-foreground"/><h2 className="font-display text-xl font-bold">No se encontraron noticias</h2><p className="mt-1 text-sm text-muted-foreground">No hay publicaciones para estos filtros.</p></div> : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {visible.map(item => {
-        const imgUrl = resolveMediaUrl(item.image_url);
+        const imageSources = newsImageSources(item);
         return <article key={item.id} className="group flex flex-col border border-border bg-card p-4"><button type="button" onClick={() => setSelected(item)} className="flex flex-1 flex-col text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-          <CardMedia key={imgUrl ?? "empty"} src={imgUrl} alt={item.title}/>
+          <CardMedia key={imageSources.join("|") || "empty"} sources={imageSources} alt={item.title}/>
           <div className="mb-2 flex justify-between gap-2 text-[11px]"><span className="font-bold uppercase tracking-wider text-[#D8232A]">{item.category}</span><span className="text-muted-foreground">{formatPublicationDate(item)}</span></div><h2 className="font-display text-xl font-bold leading-snug group-hover:text-[#D8232A]">{item.title}</h2>{item.summary ? <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{item.summary}</p> : null}<p className="mt-4 border-t pt-2 text-xs text-muted-foreground">{item.university}</p>
         </button></article>;
       })}
@@ -87,16 +88,15 @@ export default function NewsPage() {
   </main>;
 }
 
-function CardMedia({ src, alt }: { src: string | null; alt: string }) {
-  const [broken, setBroken] = useState(false);
-  if (!src || broken) return <div className="mb-4 flex aspect-[16/10] items-center justify-center bg-muted text-muted-foreground"><NewspaperIcon className="size-9"/><span className="sr-only">Sin imagen disponible</span></div>;
-  return <img src={src} alt={alt} onError={() => setBroken(true)} className="mb-4 aspect-[16/10] w-full object-cover"/>;
+function CardMedia({ sources, alt }: { sources: string[]; alt: string }) {
+  const placeholder = <div className="mb-4 flex aspect-[16/10] items-center justify-center bg-muted text-muted-foreground"><NewspaperIcon className="size-9"/><span className="sr-only">Sin imagen disponible</span></div>;
+  return <NewsImage sources={sources} alt={alt} fallback={placeholder} className="mb-4 aspect-[16/10] w-full object-cover"/>;
 }
 
 function NewsDialog({ news, onClose }: { news: News | null; onClose: () => void }) {
   const [imageBroken, setImageBroken] = useState(false);
   const paragraphs = news?.content.split(/\n{2,}/).map(value => value.trim()).filter(Boolean) ?? [];
-  const imageUrl = resolveMediaUrl(news?.image_url);
+  const imageSources = newsImageSources(news);
   const sourceUrl = resolveExternalUrl(news?.source_url);
   return (
     <Dialog open={Boolean(news)} onOpenChange={open => !open && onClose()}>
@@ -125,12 +125,12 @@ function NewsDialog({ news, onClose }: { news: News | null; onClose: () => void 
                     {news.summary}
                   </p>
                 ) : null}
-                {imageUrl && !imageBroken ? (
+                {imageSources.length > 0 && !imageBroken ? (
                   <figure className="my-6 overflow-hidden border border-border bg-muted">
-                    <img
-                      src={imageUrl}
+                    <NewsImage
+                      sources={imageSources}
                       alt={news.title}
-                      onError={() => setImageBroken(true)}
+                      onAllFailed={() => setImageBroken(true)}
                       className="max-h-[480px] w-full object-cover"
                     />
                   </figure>

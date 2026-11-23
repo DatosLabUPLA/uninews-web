@@ -71,6 +71,20 @@ function endpoint(path: string) {
     : new URL(path, typeof window === "undefined" ? "http://localhost" : window.location.origin).toString();
 }
 
+/**
+ * Image addresses for a news item, in display order: first the URL the scraper extracted
+ * (image_url), then the copy stored by the API (/api/media/<sha256>) as a fallback when the
+ * original site blocks or removes the image.
+ */
+export function newsImageSources(news: Pick<News, "image_url" | "image_sha256"> | null | undefined): string[] {
+  if (!news) return [];
+  const candidates = [
+    resolveMediaUrl(news.image_url),
+    news.image_sha256 ? resolveMediaUrl(`/api/media/${news.image_sha256}`) : null,
+  ];
+  return candidates.filter((value, index): value is string => Boolean(value) && candidates.indexOf(value) === index);
+}
+
 export function resolveMediaUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   const trimmed = url.trim();
