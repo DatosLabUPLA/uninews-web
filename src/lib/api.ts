@@ -22,19 +22,6 @@ export interface News {
   updated_at: string | null;
 }
 
-export interface NewsCreate {
-  title: string;
-  summary?: string;
-  content: string;
-  category: string;
-  university: string;
-  author?: string;
-  image_url?: string;
-  source_url?: string;
-  is_featured: boolean;
-  published_at?: string;
-}
-
 export interface StatsResponse {
   total_news: number;
   categories: Record<string, number>;
@@ -60,9 +47,6 @@ export type NewsParams = {
   university?: string;
   category?: string;
   search?: string;
-  date_from?: string;
-  date_to?: string;
-  featured?: boolean;
 };
 
 function endpoint(path: string) {
@@ -157,9 +141,6 @@ async function writeNews<T>(path: string, method: string, data?: unknown): Promi
   return response.status === 204 ? (undefined as T) : (response.json() as Promise<T>);
 }
 
-export const createNews = (data: NewsCreate) => writeNews<News>("/api/news/", "POST", data);
-export const updateNews = (id: number, data: Partial<NewsCreate>) => writeNews<News>(`/api/news/${id}`, "PUT", data);
-export const deleteNews = (id: number) => writeNews<void>(`/api/news/${id}`, "DELETE");
 export const sendChatMessage = (question: string, newsId?: number) =>
   writeNews<ChatResponse>("/api/chat/", "POST", { question, news_id: newsId });
 
