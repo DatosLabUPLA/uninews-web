@@ -59,10 +59,14 @@ export interface University {
   id: number;
   name: string;
   website: string | null;
+  /** Listados de noticias del sitio oficial desde donde se recopila. */
+  news_sources?: string[];
+  /** false mientras la recopilación de esa universidad está en preparación. */
+  active?: boolean;
   news_count: number;
 }
 
-/** Universities UniNews collects from (active sources), with their published news count. */
+/** Universities UniNews collects from, with their official news listings and published news count. */
 export async function fetchUniversities(signal?: AbortSignal): Promise<University[]> {
   const response = await fetch(endpoint("/api/universities/"), { signal });
   if (!response.ok) throw new Error("No se pudieron cargar las universidades.");

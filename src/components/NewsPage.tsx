@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import NewsContextAssistant from "@/components/NewsContextAssistant";
+import UniversitiesSection from "@/components/UniversitiesSection";
 
 const PAGE_SIZE = 20;
 
@@ -92,6 +93,7 @@ export default function NewsPage() {
       })}
     </div>}
     <nav aria-label="Paginación" className="mt-8 flex items-center justify-between"><Button variant="outline" className="rounded-none" disabled={page === 0 || loading} onClick={() => setPage(value => value - 1)}>Anterior</Button><span className="text-sm text-muted-foreground">Página {page + 1}</span><Button variant="outline" className="rounded-none" disabled={news.length <= PAGE_SIZE || loading} onClick={() => setPage(value => value + 1)}>Siguiente</Button></nav>
+    <UniversitiesSection selected={university} onSelect={updateUniversity}/>
     <NewsDialog key={selected?.id ?? "closed"} news={selected} onClose={() => setSelected(null)}/>
   </main>;
 }
