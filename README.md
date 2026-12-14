@@ -1,7 +1,6 @@
 ﻿# UniNews Web
 
 Portal de noticias universitarias, chat y panel de administración, hecho con Astro y React.
-Publicado en https://webscraper-llm.vercel.app.
 
 La API, la base de datos y el recolector están en el repositorio `uninews-backend`.
 
