@@ -1,4 +1,4 @@
-﻿# UniNews Web
+# UniNews Web
 
 Portal de noticias universitarias, chat y panel de administración, hecho con Astro y React.
 
@@ -15,9 +15,6 @@ npm install
 copy .env.example .env
 npm run dev
 ```
-
-Abre http://localhost:4321. Para ver noticias, el backend debe estar corriendo (`iniciar.cmd` en `uninews-backend`).
-
 ## Variable de entorno
 
 - `PUBLIC_API_URL`: URL de la API, sin `/` al final. En Vercel se define en Settings > Environment Variables
